@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ShellCheck
+        run: |
+          shellcheck --version
+          shellcheck --severity=error install.sh uninstall.sh tests/run-tests.sh \
+            claude/hooks/*.sh shell/cerebro.sh vault-template/.claude/hooks/*.sh
+
+      - name: Testes de ponta a ponta
+        run: bash tests/run-tests.sh

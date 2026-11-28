@@ -1,0 +1,14 @@
+# Estado de interface do Obsidian (muda o tempo todo, gera commit à toa)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/workspaces.json
+.obsidian/cache
+.trash/
+
+# Logs dos hooks e config local do Claude Code
+.claude/hooks/git.log
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
