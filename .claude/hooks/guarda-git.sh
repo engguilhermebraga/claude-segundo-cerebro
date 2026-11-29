@@ -12,8 +12,22 @@ if [ "$(git branch --show-current)" = "main" ]; then
   exit 2
 fi
 
-# Push explícito para a main a partir de outro branch (ex.: git push origin HEAD:main).
-if [ "$acao" = "push" ] && printf '%s' "$entrada" | grep -Eq 'git push[^"]*[[:space:]:]main([[:space:]"]|$)'; then
+# Imprime, um por linha, os trechos do comando que são `git push` (ou `git -C dir push`).
+# Isola o valor de tool_input.command no JSON, quebra em &&, ||, ;, | e quebras de linha,
+# e descarta o resto (mensagens de commit, echo...), que podem citar "main" à vontade.
+# Limite: uma linha de heredoc que comece com "git push" ainda é analisada.
+trechos_de_push() {
+  printf '%s' "$entrada" | tr '\n' ' ' \
+    | sed -e 's/\\\\/ /g' -e 's/\\"/ /g' \
+          -e 's/.*"command"[[:space:]]*:[[:space:]]*"//' -e 's/".*//' \
+          -e 's/\\[nt]/;/g' \
+    | tr ';|&' '\n\n\n' \
+    | grep -E '^[[:space:]]*git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+push([[:space:]]|$)'
+}
+
+# Push explícito para a main a partir de outro branch: main, HEAD:main, x:refs/heads/main.
+if [ "$acao" = "push" ] && trechos_de_push \
+    | grep -Eq '[[:space:]]([^[:space:]]*:)?(refs/heads/)?main([[:space:]]|$)'; then
   echo "Bloqueado: push para a main não é permitido. Envie o branch e abra um PR (/entregar)." >&2
   exit 2
 fi
