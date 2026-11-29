@@ -12,8 +12,8 @@ A Fase 1 está pronta quando:
 
 - [ ] O nome e a marca estão definidos, sem "Claude" no nome, e o repositório foi renomeado (o GitHub redireciona o nome antigo)
 - [ ] Uma linha (`curl -fsSL …/install.sh | sh`) instala o binário no Linux (x86_64 e arm64), no macOS (Intel e Apple Silicon) e no WSL
-- [ ] `cerebro init` cria ou completa um vault em menos de 1 minuto, sem perguntas obrigatórias
-- [ ] `cerebro doctor` detecta e explica pelo menos 8 problemas comuns, com o comando que resolve cada um
+- [ ] `rastro init` cria ou completa um vault em menos de 1 minuto, sem perguntas obrigatórias
+- [ ] `rastro doctor` detecta e explica pelo menos 8 problemas comuns, com o comando que resolve cada um
 - [ ] Hooks e `/registrar` instalam de dentro do Claude Code, como plugin
 - [ ] Os atalhos de terminal funcionam em bash e zsh
 - [ ] O CI fica verde nos 3 sistemas e o núcleo da CLI tem pelo menos 70% de cobertura de testes
@@ -24,22 +24,22 @@ A Fase 1 está pronta quando:
 
 ## Decisões de partida
 
-A principal decisão é reescrever o núcleo como uma **CLI em Go**: um binário único resolve de uma vez macOS, WSL, a dependência de `python3` e a velocidade do hook. Neste plano o comando aparece como `cerebro` e o plugin como `rastro`, os dois provisórios; no Épico 1 o binário, o plugin e o repositório passam a ter o mesmo nome.
+A principal decisão é reescrever o núcleo como uma **CLI em Go**: um binário único resolve de uma vez macOS, WSL, a dependência de `python3` e a velocidade do hook. O binário, o plugin e o repositório se chamam `rastro` (decidido no Épico 1, ver `docs/adr/002-nome-rastro.md`).
 
 | Decisão | Recomendação | Por quê | Alternativa descartada |
 | --- | --- | --- | --- |
 | Linguagem da CLI | Go | Binário único sem dependências, compilação cruzada para Linux, macOS e WSL, modelos embutidos no binário (`embed`) e início em milissegundos, o que importa porque o hook roda em toda sessão | Rust (curva maior), Bash (não resolve macOS nem o merge de JSON), Java (a JVM é lenta demais para um hook) |
-| Configuração | `~/.config/cerebro/config.toml` | Formato legível e tipado, lê igual em todo sistema | Variáveis de shell, como na v1 |
-| Atalhos de terminal | `eval "$(cerebro shell-init zsh)"` no rc | Mesmo padrão de ferramentas como zoxide e starship: um só lugar gera bash e zsh, e cada atalho vira um subcomando testável | Um arquivo `.sh` por shell |
-| Hooks e `/registrar` | Plugin do Claude Code, com o hook chamando `cerebro hook recall` | Instala e atualiza de dentro do Claude; a lógica fica na CLI, onde tem testes | Copiar arquivos para `~/.claude`, como na v1 |
-| Modelos do vault | Embutidos e versionados na CLI | `cerebro update` sabe o que mudou e oferece atualizar sem sobrescrever notas | Pasta `vault-template/` solta |
-| Compatibilidade | `cerebro migrate` detecta a v1 e converte | Quem já usa não perde nada | Pedir reinstalação do zero |
+| Configuração | `~/.config/rastro/config.toml` | Formato legível e tipado, lê igual em todo sistema | Variáveis de shell, como na v1 |
+| Atalhos de terminal | `eval "$(rastro shell-init zsh)"` no rc | Mesmo padrão de ferramentas como zoxide e starship: um só lugar gera bash e zsh, e cada atalho vira um subcomando testável | Um arquivo `.sh` por shell |
+| Hooks e `/registrar` | Plugin do Claude Code, com o hook chamando `rastro hook recall` | Instala e atualiza de dentro do Claude; a lógica fica na CLI, onde tem testes | Copiar arquivos para `~/.claude`, como na v1 |
+| Modelos do vault | Embutidos e versionados na CLI | `rastro update` sabe o que mudou e oferece atualizar sem sobrescrever notas | Pasta `vault-template/` solta |
+| Compatibilidade | `rastro migrate` detecta a v1 e converte | Quem já usa não perde nada | Pedir reinstalação do zero |
 | Licença | Continua MIT | O núcleo aberto gera adoção e mantém o valor de portfólio | — |
 | Idioma | Português primeiro, textos isolados num arquivo de mensagens | A tradução para inglês fica barata na Fase 2 | Textos espalhados no código |
 
-**Nome (decidir na semana 1).** Critérios: curto, fácil de digitar no terminal, sem "Claude", com o nome livre no GitHub e um domínio disponível. Opções para testar: _Rastro_ (o caminho que você deixa, em português), _Handoff_ (o conceito central do produto) e _Cerebro.dev_.
+**Nome (decidido: `rastro`).** Critérios: curto, fácil de digitar no terminal, sem "Claude", com o nome livre no GitHub e um domínio disponível. Opções para testar: _Rastro_ (o caminho que você deixa, em português), _Handoff_ (o conceito central do produto) e _Cerebro.dev_.
 
-- [ ] Pergunta em aberto: qual nome, e o domínio está livre?
+- [x] Pergunta em aberto: qual nome, e o domínio está livre? → `rastro`; `rastro.sh` sem DNS em 2026-11-29 (confirmar no registrador). Detalhes no ADR 002.
 
 ## Arquitetura alvo
 
@@ -48,8 +48,8 @@ A v2 separa três peças: a **CLI** (toda a lógica, com testes), o **plugin do 
 _[gráfico/diagrama no Doc original]_
 
 ```text
-rastro/                          ← repositório (nome provisório)
-├── cmd/cerebro/main.go          ← ponto de entrada da CLI
+rastro/                          ← repositório
+├── cmd/rastro/main.go          ← ponto de entrada da CLI
 ├── internal/
 │   ├── vault/      init, update, migrações, modelos embutidos
 │   ├── recall/     monta o contexto do projeto (hook)
@@ -60,7 +60,7 @@ rastro/                          ← repositório (nome provisório)
 ├── templates/                   ← vault inicial (embutido no binário)
 ├── plugin/                      ← plugin do Claude Code
 │   ├── .claude-plugin/plugin.json
-│   ├── hooks/hooks.json         SessionStart → cerebro hook recall
+│   ├── hooks/hooks.json         SessionStart → rastro hook recall
 │   └── skills/registrar/SKILL.md
 ├── .claude-plugin/marketplace.json
 ├── install.sh                   ← instalador de uma linha (baixa o binário)
@@ -72,12 +72,12 @@ O que fica em cada lugar na máquina do usuário:
 
 | Local | Conteúdo | Quem cria |
 | --- | --- | --- |
-| `~/.local/bin/cerebro` | O binário | `install.sh` |
-| `~/.config/cerebro/config.toml` | Caminho do vault e dos projetos | `cerebro init` |
+| `~/.local/bin/rastro` | O binário | `install.sh` |
+| `~/.config/rastro/config.toml` | Caminho do vault e dos projetos | `rastro init` |
 | `~/.claude/plugins/` | Plugin com hook e `/registrar` | `claude plugin install` |
-| `~/.claude/settings.json` | Acesso ao vault (`additionalDirectories`) | `cerebro init`, com backup |
-| Linha no `~/.bashrc` ou `~/.zshrc` | `eval "$(cerebro shell-init …)"` | `cerebro init` |
-| O vault | Notas, modelos e hooks de pull/commit | `cerebro init` |
+| `~/.claude/settings.json` | Acesso ao vault (`additionalDirectories`) | `rastro init`, com backup |
+| Linha no `~/.bashrc` ou `~/.zshrc` | `eval "$(rastro shell-init …)"` | `rastro init` |
+| O vault | Notas, modelos e hooks de pull/commit | `rastro init` |
 
 Uma consequência de usar plugin: as skills de plugin ganham o nome do plugin como prefixo, então `/registrar` passa a ser chamado como `/rastro:registrar` (ou o nome escolhido). Vale escolher um nome curto pensando nisso.
 
@@ -85,13 +85,13 @@ Uma consequência de usar plugin: as skills de plugin ganham o nome do plugin co
 
 Duração: 2 a 3 dias. Entrega: repositório com o nome novo e o backlog da v2 organizado em issues.
 
-- [ ] Marcar a versão atual com `git tag v1.0.0 && git push --tags` antes de qualquer mudança, para quem quiser continuar na v1
-- [ ] Escolher o nome pelos critérios das decisões de partida e conferir GitHub, domínio e Homebrew
+- [x] Marcar a versão atual com `git tag v1.0.0 && git push --tags` antes de qualquer mudança, para quem quiser continuar na v1
+- [x] Escolher o nome pelos critérios das decisões de partida e conferir GitHub, domínio e Homebrew
 - [ ] Renomear com `gh repo rename <nome>` (o GitHub redireciona o endereço antigo)
 - [ ] Renomear também a pasta local e a nota do vault para o mesmo nome (`mv`), senão o contexto do projeto deixa de ser encontrado
 - [ ] Atualizar README, selos e descrição, com uma linha explicando o nome
-- [ ] Criar a milestone `v2.0.0`, as labels (`cli`, `plugin`, `plataforma`, `docs`) e uma issue por tarefa dos épicos 2 a 5
-- [ ] Configurar o fluxo de Git da seção "Fluxo de Git e automação" (regras da `main`, hooks e `/entregar`)
+- [x] Criar a milestone `v2.0.0`, as labels (`cli`, `plugin`, `plataforma`, `docs`) e uma issue por tarefa dos épicos 2 a 5
+- [x] Configurar o fluxo de Git da seção "Fluxo de Git e automação" (regras da `main`, hooks e `/entregar`)
 - [ ] Registrar a decisão em `docs/adr/001-cli-em-go.md` (contexto, decisão, alternativas, consequências)
 - [ ] Criar uma imagem de prévia social simples (nome + frase), usada quando o link for compartilhado
 
@@ -99,22 +99,22 @@ Duração: 2 a 3 dias. Entrega: repositório com o nome novo e o backlog da v2 o
 
 ## Épico 2: CLI única
 
-Duração: cerca de 2 semanas. Entrega: o binário `cerebro`, que faz tudo o que a v1 faz e mais `doctor`, `status`, `update` e `migrate`.
+Duração: cerca de 2 semanas. Entrega: o binário `rastro`, que faz tudo o que a v1 faz e mais `doctor`, `status`, `update` e `migrate`.
 
 | Comando | O que faz | Substitui na v1 |
 | --- | --- | --- |
-| `cerebro init` | Cria ou completa o vault, a configuração, o acesso no `settings.json` e a linha no rc | `install.sh` |
-| `cerebro doctor [--fix]` | Verifica o setup e mostra o comando que corrige cada problema; `--fix` aplica as correções seguras | — |
-| `cerebro status` | Vault, última sincronização, projetos ativos e prioridades de hoje | — |
-| `cerebro dia` / `noite` | Rotina de abrir e fechar o dia | `bom-dia` / `boa-noite` |
-| `cerebro anota "texto"` | Captura na caixa de entrada | `anota` |
-| `cerebro proj [pasta]` / `novo <nome>` | Abre ou cria um projeto com o contexto do vault | `cproj` / `novo-projeto` |
-| `cerebro sync` | Pull, commit e push do vault | `cerebro-push` / `cerebro-pull` |
-| `cerebro hook recall` | Imprime o contexto do projeto (chamado pelo plugin) | `cerebro-recall.sh` |
-| `cerebro update` | Atualiza o binário e oferece os modelos novos, mostrando a diferença antes | — |
-| `cerebro migrate` | Converte uma instalação v1 | — |
-| `cerebro uninstall` | Remove a integração e preserva o vault | `uninstall.sh` |
-| `cerebro shell-init bash\|zsh` | Gera os atalhos curtos (`bom-dia`, `anota`, …) como apelidos dos subcomandos | `cerebro.sh` |
+| `rastro init` | Cria ou completa o vault, a configuração, o acesso no `settings.json` e a linha no rc | `install.sh` |
+| `rastro doctor [--fix]` | Verifica o setup e mostra o comando que corrige cada problema; `--fix` aplica as correções seguras | — |
+| `rastro status` | Vault, última sincronização, projetos ativos e prioridades de hoje | — |
+| `rastro dia` / `noite` | Rotina de abrir e fechar o dia | `bom-dia` / `boa-noite` |
+| `rastro anota "texto"` | Captura na caixa de entrada | `anota` |
+| `rastro proj [pasta]` / `novo <nome>` | Abre ou cria um projeto com o contexto do vault | `cproj` / `novo-projeto` |
+| `rastro sync` | Pull, commit e push do vault | `cerebro-push` / `cerebro-pull` |
+| `rastro hook recall` | Imprime o contexto do projeto (chamado pelo plugin) | `cerebro-recall.sh` |
+| `rastro update` | Atualiza o binário e oferece os modelos novos, mostrando a diferença antes | — |
+| `rastro migrate` | Converte uma instalação v1 | — |
+| `rastro uninstall` | Remove a integração e preserva o vault | `uninstall.sh` |
+| `rastro shell-init bash\|zsh` | Gera os atalhos curtos (`bom-dia`, `anota`, …) como apelidos dos subcomandos | `cerebro.sh` |
 
 O que o `doctor` verifica (cada item com o comando que resolve):
 
@@ -158,7 +158,7 @@ Um plugin é uma pasta com um manifesto em `.claude-plugin/plugin.json` e seus c
     "SessionStart": [{
       "matcher": "startup|resume|clear|compact",
       "hooks": [{ "type": "command",
-                  "command": "command -v cerebro >/dev/null && cerebro hook recall || true" }]
+                  "command": "command -v rastro >/dev/null && rastro hook recall || true" }]
     }]
   }
 }
@@ -178,11 +178,11 @@ Um plugin é uma pasta com um manifesto em `.claude-plugin/plugin.json` e seus c
 Tarefas:
 
 - [ ] Criar `plugin/` com o manifesto (`name`, `version`, `description`), o `hooks.json` e a skill `registrar`
-- [ ] Trocar o caminho fixo do vault na skill por `cerebro config get vault` (novo subcomando da CLI)
+- [ ] Trocar o caminho fixo do vault na skill por `rastro config get vault` (novo subcomando da CLI)
 - [ ] Adicionar a skill `retomar` ("onde eu parei?" sob demanda) e manter as descrições curtas: o nome e a descrição de cada skill ocupam contexto em toda sessão
 - [ ] Criar o `marketplace.json`. O nome da entrada e o `name` do `plugin.json` precisam ser iguais, senão a instalação falha ([guia do marketplace](https://code.claude.com/docs/en/plugin-marketplaces))
 - [ ] Desenvolver com `claude --plugin-dir ./plugin` e validar com `claude plugin validate .` no CI
-- [ ] No `cerebro init`, se o Claude Code existir, rodar `claude plugin marketplace add engguilhermebraga/<repo>` e `claude plugin install rastro@rastro`
+- [ ] No `rastro init`, se o Claude Code existir, rodar `claude plugin marketplace add engguilhermebraga/rastro` e `claude plugin install rastro@rastro`
 - [ ] No `migrate`, remover o hook copiado pela v1 em `~/.claude` para o contexto não entrar duas vezes
 
 **Pronto quando:** numa máquina limpa, os dois comandos instalam o plugin, `claude plugin list` mostra ele ativo, e `/rastro:registrar` funciona.
@@ -235,7 +235,7 @@ Duração: 3 a 4 dias, em paralelo com o fim do Épico 2. Entrega: cada tag `v*`
 **Instalador de uma linha** (`install.sh`):
 
 - [ ] Detecta sistema e arquitetura, baixa a última release e confere o SHA-256 antes de instalar
-- [ ] Instala em `~/.local/bin` sem `sudo` e termina indicando `cerebro init`
+- [ ] Instala em `~/.local/bin` sem `sudo` e termina indicando `rastro init`
 - [ ] Um job de CI roda o instalador num container limpo contra os artefatos da própria build (teste de fumaça)
 
 **Higiene do repositório:**
@@ -375,10 +375,10 @@ Use o mesmo fluxo do agendamento-api: **uma issue = um branch = uma conversa**, 
 | Épico | Prompt para colar depois de `/plan` |
 | --- | --- |
 | 2 · esqueleto | Crie o esqueleto da CLI com cobra: comando raiz, `--version` injetada no build e o subcomando `hook recall` portando o `cerebro-recall.sh` da v1, com teste comparando a saída contra uma nota de exemplo. |
-| 2 · init | Implemente `cerebro init` com as opções do `install.sh` da v1: idempotente, sem sobrescrever arquivos e com backup antes de alterar o `settings.json`. Porte os testes de instalação e idempotência primeiro. |
-| 2 · doctor | Implemente `cerebro doctor` com as 11 verificações do plano. Cada verificação é uma função testável que devolve ok, aviso ou erro e o comando que corrige. Crie um teste por verificação montando o ambiente com o defeito. |
-| 2 · migrate | Implemente `cerebro migrate` para converter a v1 e prove com um teste que instala a v1 num HOME temporário, migra e confere que nenhuma nota mudou. |
-| 3 · plugin | Crie a pasta `plugin/` e o `marketplace.json` conforme o plano, troque o caminho fixo do vault na skill por `cerebro config get vault` e adicione `claude plugin validate .` ao CI. |
+| 2 · init | Implemente `rastro init` com as opções do `install.sh` da v1: idempotente, sem sobrescrever arquivos e com backup antes de alterar o `settings.json`. Porte os testes de instalação e idempotência primeiro. |
+| 2 · doctor | Implemente `rastro doctor` com as 11 verificações do plano. Cada verificação é uma função testável que devolve ok, aviso ou erro e o comando que corrige. Crie um teste por verificação montando o ambiente com o defeito. |
+| 2 · migrate | Implemente `rastro migrate` para converter a v1 e prove com um teste que instala a v1 num HOME temporário, migra e confere que nenhuma nota mudou. |
+| 3 · plugin | Crie a pasta `plugin/` e o `marketplace.json` conforme o plano, troque o caminho fixo do vault na skill por `rastro config get vault` e adicione `claude plugin validate .` ao CI. |
 | 4 · plataformas | Isole tudo que depende do sistema (abrir o Obsidian, detectar WSL, rc do shell) num pacote `platform` com testes por sistema, e adicione o macOS e o zsh à matriz do CI. |
 | 5 · release | Configure o GoReleaser (Linux e macOS, amd64 e arm64, checksums, tap do Homebrew) e escreva o `install.sh` que confere o SHA-256. Adicione um job de fumaça que instala num container limpo. |
 

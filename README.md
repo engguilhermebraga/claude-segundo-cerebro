@@ -1,12 +1,14 @@
 <div align="center">
 
-# 🧠 claude-segundo-cerebro
+# 🧠 rastro
 
 **Um segundo cérebro no Obsidian que o Claude Code lê, atualiza e sincroniza sozinho.**
 
 Memória de projetos entre sessões, rotina diária que evita se perder nas tarefas e backup automático no GitHub. Tudo em arquivos Markdown que são seus.
 
-[![CI](https://github.com/engguilhermebraga/claude-segundo-cerebro/actions/workflows/ci.yml/badge.svg)](https://github.com/engguilhermebraga/claude-segundo-cerebro/actions/workflows/ci.yml)
+<sub>**Por que "rastro"?** É o caminho que você deixa: cada sessão registra onde parou, e a próxima continua dali. (Antes se chamava `claude-segundo-cerebro`.)</sub>
+
+[![CI](https://github.com/engguilhermebraga/rastro/actions/workflows/ci.yml/badge.svg)](https://github.com/engguilhermebraga/rastro/actions/workflows/ci.yml)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
 ![Bash](https://img.shields.io/badge/feito%20com-Bash-4EAA25?logo=gnubash&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-hooks%20%2B%20skills-D97757)
@@ -24,7 +26,7 @@ Assistentes de código esquecem tudo quando a sessão termina. A cada conversa n
 
 ## A solução
 
-O **claude-segundo-cerebro** conecta o [Claude Code](https://code.claude.com/docs) a um vault do [Obsidian](https://obsidian.md) versionado com Git:
+O **rastro** conecta o [Claude Code](https://code.claude.com/docs) a um vault do [Obsidian](https://obsidian.md) versionado com Git:
 
 - 🔁 **Memória entre sessões:** ao abrir o Claude em qualquer projeto, ele já recebe onde você parou, o que falhou, o que ficou aberto e as tarefas pendentes.
 - ✍️ **Registro com um comando:** `/registrar` anota o que foi feito, marca as tarefas concluídas, escreve o *handoff* e atualiza a nota do dia.
@@ -103,8 +105,8 @@ Mais detalhes em [docs/arquitetura.md](docs/arquitetura.md).
 ### Em 3 comandos
 
 ```bash
-git clone https://github.com/engguilhermebraga/claude-segundo-cerebro.git
-cd claude-segundo-cerebro
+git clone https://github.com/engguilhermebraga/rastro.git
+cd rastro
 ./install.sh
 ```
 
@@ -213,7 +215,7 @@ segundo-cerebro/
 </td><td>
 
 ```text
-claude-segundo-cerebro/
+rastro/
 ├── install.sh / uninstall.sh
 ├── vault-template/   vault inicial
 ├── claude/
@@ -292,7 +294,7 @@ Contribuições são bem-vindas! Veja [CONTRIBUTING.md](CONTRIBUTING.md). Proble
 
 ## 🌎 English summary
 
-**claude-segundo-cerebro** turns an Obsidian vault into a persistent memory for Claude Code. A `SessionStart` hook injects each project's handoff (where you stopped, what failed, open tasks) when you open Claude in a repo. A `/registrar` skill consolidates the session back into Markdown notes: it checks off tasks, logs decisions, and updates the daily note. Git hooks keep the vault synced to a private GitHub repo. Shell shortcuts (`bom-dia`, `anota`, `boa-noite`) add a daily routine capped at 3 priorities. Install with `./install.sh` (Linux, bash, git, python3). The installer is idempotent and non-destructive, and it comes with 38 end-to-end tests. The interface and notes are in Brazilian Portuguese.
+**rastro** (formerly `claude-segundo-cerebro`; Portuguese for "trail") turns an Obsidian vault into a persistent memory for Claude Code. A `SessionStart` hook injects each project's handoff (where you stopped, what failed, open tasks) when you open Claude in a repo. A `/registrar` skill consolidates the session back into Markdown notes: it checks off tasks, logs decisions, and updates the daily note. Git hooks keep the vault synced to a private GitHub repo. Shell shortcuts (`bom-dia`, `anota`, `boa-noite`) add a daily routine capped at 3 priorities. Install with `./install.sh` (Linux, bash, git, python3). The installer is idempotent and non-destructive, and it comes with 38 end-to-end tests. The interface and notes are in Brazilian Portuguese.
 
 ---
 

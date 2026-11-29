@@ -1,7 +1,7 @@
 # Segundo cérebro
 
 Vault do Obsidian integrado ao Claude Code, criado com o
-[claude-segundo-cerebro](https://github.com/engguilhermebraga/claude-segundo-cerebro).
+[rastro](https://github.com/engguilhermebraga/rastro).
 
 ## Como funciona
 - **Obsidian:** onde você lê e escreve. O plugin Obsidian Git pode sincronizar automaticamente.
