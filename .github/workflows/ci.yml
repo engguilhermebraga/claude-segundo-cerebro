@@ -16,7 +16,8 @@ jobs:
         run: |
           shellcheck --version
           shellcheck --severity=error install.sh uninstall.sh tests/run-tests.sh \
-            claude/hooks/*.sh shell/cerebro.sh vault-template/.claude/hooks/*.sh
+            claude/hooks/*.sh shell/cerebro.sh vault-template/.claude/hooks/*.sh \
+            .claude/hooks/*.sh
 
       - name: Testes de ponta a ponta
         run: bash tests/run-tests.sh
