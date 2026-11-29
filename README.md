@@ -4,27 +4,42 @@
 
 **Um segundo cérebro no Obsidian que o Claude Code lê, atualiza e sincroniza sozinho.**
 
-Memória de projetos entre sessões, rotina diária que evita se perder nas tarefas e backup automático no GitHub. Tudo em arquivos Markdown que são seus.
-
-<sub>**Por que "rastro"?** É o caminho que você deixa: cada sessão registra onde parou, e a próxima continua dali. (Antes se chamava `claude-segundo-cerebro`.)</sub>
-
 [![CI](https://github.com/engguilhermebraga/rastro/actions/workflows/ci.yml/badge.svg)](https://github.com/engguilhermebraga/rastro/actions/workflows/ci.yml)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
 ![Bash](https://img.shields.io/badge/feito%20com-Bash-4EAA25?logo=gnubash&logoColor=white)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-hooks%20%2B%20skills-D97757)
 ![Obsidian](https://img.shields.io/badge/Obsidian-vault-7C3AED?logo=obsidian&logoColor=white)
 
-[Instalação](#-instalação) · [Como funciona](#-como-funciona) · [Comandos](#-comandos) · [Decisões de projeto](#-decisões-de-projeto) · [English](#-english-summary)
+[O que é](#-o-que-é-o-rastro) · [Instalação](#-instalação) · [Como funciona](#-como-funciona) · [Comandos](#-comandos) · [Decisões de projeto](#-decisões-de-projeto) · [English](#-english-summary)
 
 </div>
 
 ---
 
-## O problema
+## 👋 O que é o rastro
 
-Assistentes de código esquecem tudo quando a sessão termina. A cada conversa nova, você explica de novo o projeto, o que já tentou e onde parou. Ao mesmo tempo, as tarefas se espalham entre anotações, cabeça e terminal, e fica fácil perder o foco.
+O **rastro** dá memória ao [Claude Code](https://code.claude.com/docs), o assistente de programação que roda no terminal. Ele guarda num vault do [Obsidian](https://obsidian.md) (uma pasta de anotações em Markdown) onde você parou em cada projeto.
 
-## A solução
+**O problema:** toda conversa nova com o Claude começa do zero. Você volta na segunda-feira, abre o projeto e passa os primeiros minutos explicando de novo o que já fez, o que deu errado e o que falta.
+
+**Como ele resolve:**
+
+1. **Abra** o Claude num projeto, e ele já sabe onde você parou e o que está pendente.
+2. **Rode** `/registrar` ao terminar, e ele anota o que foi feito e marca as tarefas concluídas.
+3. **Guarde** tudo em arquivos Markdown, sincronizados num repositório privado no GitHub.
+
+É como um diário de bordo que o Claude lê antes de começar e atualiza ao terminar.
+
+**Por que "rastro"?** É o rastro do que você fez, para você nunca perder o fio. (Antes se chamava `claude-segundo-cerebro`.)
+
+**Para quem é:**
+- quem programa com o Claude Code e cansou de repetir o contexto;
+- quem usa o Obsidian ou quer começar a usar;
+- quem se perde entre tarefas e projetos.
+
+> **Hoje:** a v1, em Bash, funciona no Linux. A v2, reescrita como uma CLI em Go, está em desenvolvimento.
+
+## O que ele faz
 
 O **rastro** conecta o [Claude Code](https://code.claude.com/docs) a um vault do [Obsidian](https://obsidian.md) versionado com Git:
 
