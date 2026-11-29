@@ -1,0 +1,16 @@
+# Git hooks locais (camada 2 do docs/plano-fase-1.md). Ative com: lefthook install
+# A lógica fica em scripts/git-hooks/ para poder ser testada e lida sem o lefthook.
+commit-msg:
+  jobs:
+    - name: conventional-commits
+      run: bash scripts/git-hooks/commit-msg.sh {1}
+
+pre-commit:
+  jobs:
+    - name: lint
+      run: bash scripts/git-hooks/pre-commit.sh
+
+pre-push:
+  jobs:
+    - name: testes
+      run: bash scripts/git-hooks/pre-push.sh
