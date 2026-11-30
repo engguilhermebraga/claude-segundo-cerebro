@@ -129,13 +129,20 @@ if [ "$acao" = "push" ] && printf '%s' "$trechos_alvo" \
 fi
 
 if [ "$acao" = "commit" ]; then
-  # Go a partir do Épico 2; até lá, a suíte em Bash da v1.
+  # Go a partir do Épico 2 e, enquanto a v1 existir, também a suíte em Bash.
   if [ -f go.mod ]; then
+    # O PATH do Claude Code pode ser anterior à instalação do Go: tenta os locais padrão.
+    command -v go >/dev/null 2>&1 || PATH="$HOME/.local/go/bin:/usr/local/go/bin:$PATH"
+    if ! command -v go >/dev/null 2>&1; then
+      echo "Bloqueado: o Go não foi encontrado, e o commit precisa rodar go test. Instale o Go (ver CONTRIBUTING.md)." >&2
+      exit 2
+    fi
     if ! go test -short ./... >/dev/null 2>&1; then
       echo "Bloqueado: os testes falharam. Rode go test ./... e corrija antes do commit." >&2
       exit 2
     fi
-  elif [ -f tests/run-tests.sh ]; then
+  fi
+  if [ -f tests/run-tests.sh ]; then
     if ! bash tests/run-tests.sh >/dev/null 2>&1; then
       echo "Bloqueado: os testes falharam. Rode bash tests/run-tests.sh e corrija antes do commit." >&2
       exit 2

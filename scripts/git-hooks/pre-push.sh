@@ -4,10 +4,9 @@ set -euo pipefail
 
 if [ -f go.mod ]; then
   go test -short ./...
-  exit 0
 fi
 
-# Até o Épico 2: a suíte em Bash da v1 e os testes avulsos (tests/test-*.sh).
+# Enquanto a v1 existir: a suíte em Bash e os testes avulsos (tests/test-*.sh).
 bash tests/run-tests.sh
 for t in tests/test-*.sh; do
   [ -f "$t" ] || continue
