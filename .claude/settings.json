@@ -1,5 +1,8 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(git push -u origin *)"
+    ],
     "deny": [
       "Bash(git push --force *)",
       "Bash(git push -f *)",
@@ -18,7 +21,17 @@
           },
           {
             "type": "command",
+            "if": "Bash(git -C * commit *)",
+            "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/guarda-git.sh commit"
+          },
+          {
+            "type": "command",
             "if": "Bash(git push *)",
+            "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/guarda-git.sh push"
+          },
+          {
+            "type": "command",
+            "if": "Bash(git -C * push *)",
             "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/guarda-git.sh push"
           }
         ]

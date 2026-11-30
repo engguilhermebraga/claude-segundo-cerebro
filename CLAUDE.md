@@ -10,6 +10,10 @@ O plano em andamento é `docs/plano-fase-1.md`: reescrever a v1 (Bash) como uma 
 - Testes: `bash tests/run-tests.sh` (38 cenários num HOME temporário, com o `claude` simulado).
   Eles são a especificação de aceite da v2.
 - Também `tests/test-guarda-git.sh` e `tests/test-commit-msg.sh`; Git hooks locais com lefthook (`lefthook.yml`).
+- `.claude/hooks/guarda-git.sh` segue `-C` e `cd` e só aplica as regras ao próprio rastro (commit no vault passa).
+  O filtro `if` cobre `git commit`, `git push` e as formas com `git -C`.
+- Decisões em `docs/adr/`: 001 (CLI em Go, com medições do hook da v1) e 002 (nome `rastro`).
+- Go 1.27.4 instalado em `~/.local/go` (sem sudo, no PATH pelo `~/.bashrc`); ShellCheck local só via Docker.
 - CI: ShellCheck + testes (`.github/workflows/ci.yml`).
 - Backlog da v2: milestone `v2.0.0` no GitHub, uma issue por tarefa, labels `cli`, `plugin`, `plataforma`, `docs`.
 
