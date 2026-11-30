@@ -24,11 +24,11 @@ A Fase 1 está pronta quando:
 
 ## Decisões de partida
 
-A principal decisão é reescrever o núcleo como uma **CLI em Go**: um binário único resolve de uma vez macOS, WSL, a dependência de `python3` e a velocidade do hook. O binário, o plugin e o repositório se chamam `rastro` (decidido no Épico 1, ver `docs/adr/002-nome-rastro.md`).
+A principal decisão é reescrever o núcleo como uma **CLI em Go**: um binário único resolve de uma vez macOS, WSL e a dependência de `python3` (ver `docs/adr/001-cli-em-go.md`). O binário, o plugin e o repositório se chamam `rastro` (decidido no Épico 1, ver `docs/adr/002-nome-rastro.md`).
 
 | Decisão | Recomendação | Por quê | Alternativa descartada |
 | --- | --- | --- | --- |
-| Linguagem da CLI | Go | Binário único sem dependências, compilação cruzada para Linux, macOS e WSL, modelos embutidos no binário (`embed`) e início em milissegundos, o que importa porque o hook roda em toda sessão | Rust (curva maior), Bash (não resolve macOS nem o merge de JSON), Java (a JVM é lenta demais para um hook) |
+| Linguagem da CLI | Go | Binário único sem dependências, compilação cruzada para Linux, macOS e WSL, modelos embutidos no binário (`embed`) e testes de unidade. O tempo do hook está no `git pull`, não na linguagem (ADR 001) | Rust (curva maior), Bash (não resolve macOS nem o merge de JSON), Java (exige um Java instalado; o native-image não faz compilação cruzada) |
 | Configuração | `~/.config/rastro/config.toml` | Formato legível e tipado, lê igual em todo sistema | Variáveis de shell, como na v1 |
 | Atalhos de terminal | `eval "$(rastro shell-init zsh)"` no rc | Mesmo padrão de ferramentas como zoxide e starship: um só lugar gera bash e zsh, e cada atalho vira um subcomando testável | Um arquivo `.sh` por shell |
 | Hooks e `/registrar` | Plugin do Claude Code, com o hook chamando `rastro hook recall` | Instala e atualiza de dentro do Claude; a lógica fica na CLI, onde tem testes | Copiar arquivos para `~/.claude`, como na v1 |
