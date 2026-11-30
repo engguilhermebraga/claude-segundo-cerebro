@@ -1,2 +1,5 @@
 *.bak-*
 .DS_Store
+# binário da CLI (go build ./cmd/rastro) e artefatos de release
+/rastro
+/dist/
